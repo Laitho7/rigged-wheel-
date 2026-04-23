@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wheel</title>
+<title>Wheel of Names</title>
 
 <style>
 body {
@@ -18,7 +18,7 @@ h1 {
 
 .container {
   position: relative;
-  width: 340px;
+  width: 360px;
   margin: 40px auto;
 }
 
@@ -32,36 +32,48 @@ h1 {
   left: 50%;
   transform: translateX(-50%);
   top: -10px;
-  z-index: 10;
+  z-index: 20;
 }
 
 .wheel {
-  width: 340px;
-  height: 340px;
+  width: 360px;
+  height: 360px;
   border-radius: 50%;
   position: relative;
   border: 6px solid black;
   overflow: hidden;
   transition: transform 6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: #fff;
 }
 
-.slice {
+.separator {
   position: absolute;
-  width: 50%;
-  height: 50%;
-  top: 50%;
   left: 50%;
-  transform-origin: 0% 0%;
-  border-top: 1px solid #999;
+  top: 50%;
+  width: 2px;
+  height: 50%;
+  transform-origin: bottom center;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: 5;
 }
 
 .label {
   position: absolute;
-  left: 100%;
-  top: 0;
-  transform-origin: left center;
-  font-size: 10px;
+  left: 50%;
+  top: 50%;
+  width: 70px;
+  margin-left: -35px;
+  text-align: center;
+  font-size: 9px;
   font-weight: bold;
+  line-height: 1.2;
+  color: black;
+  z-index: 10;
+  pointer-events: none;
+  transform-origin: center center;
+  direction: rtl;
+  white-space: normal;
+  word-break: break-word;
 }
 
 button {
@@ -85,7 +97,7 @@ button {
 
 <body>
 
-<h1>What should I do?</h1>
+<h1>Wheel of Names</h1>
 
 <div class="container">
   <div class="pointer"></div>
@@ -101,51 +113,85 @@ const wheel = document.getElementById("wheel");
 const result = document.getElementById("result");
 
 const choices = [
-  "Sleep","Gym","Study","Work",
-  "Sleep","Study","Gym","Work",
-  "Sleep","Gym","Work","Study",
-  "Sleep","Work","Gym","Study",
-  "Sleep","Gym","Study","Work",
-  "Sleep","Study","Gym","Work",
-  "Sleep","Gym","Work","Study",
-  "Sleep","Work","Gym","Study",
-  "Sleep"
-]; // total = 33
+  "د سامي غصن",
+  "زهير اسماعيل الفرخ",
+  "فاتن حمامية",
+  "سامر كوردي",
+  "ظلال الجاعور",
+  "بشار حيدر",
+  "أسامة محمد المحاميد",
+  "وهيبة وليم سليمان",
+  "إبراهيم مخائيل ابوزخم",
+  "نايا خانجي",
+  "Anwar Dahdal",
+  "نواره العنيد",
+  "وسيم سرور",
+  "عزيزة القليح",
+  "شهد عبود",
+  "د محمود دعبول",
+  "بشير الصياغ",
+  "سعيد الهلال",
+  "د عماد الشباك",
+  "Toufik sahyouni",
+  "فاتن حسين الذهب",
+  "سارة سمير ابوحرب",
+  "د.لبنى منذر موسى",
+  "نجوى نحات",
+  "جوزيفين الجاسر",
+  "جوزفين يوسف الجاسر",
+  "محمد هيثم الحسيني",
+  "نعمات الصغير",
+  "حسن محمد عزت زيدان"
+];
 
 const sliceAngle = 360 / choices.length;
 
-// build slices
-choices.forEach((text, i) => {
-  const slice = document.createElement("div");
-  slice.className = "slice";
-  slice.style.transform = `rotate(${i * sliceAngle}deg)`;
+function buildWheel() {
+  const colors = ["#ffd166", "#06d6a0", "#118ab2", "#ef476f", "#f4a261", "#8ecae6"];
+  const gradientStops = choices.map((_, i) => {
+    const start = i * sliceAngle;
+    const end = start + sliceAngle;
+    const color = "#cccccc";
+    return `${color} ${start}deg ${end}deg`;
+  });
 
-  const label = document.createElement("div");
-  label.className = "label";
-  label.style.transform = `rotate(${sliceAngle / 2}deg) translateX(70px)`;
-  label.textContent = text;
+  wheel.style.background = `conic-gradient(${gradientStops.join(", ")})`;
 
-  slice.appendChild(label);
-  wheel.appendChild(slice);
-});
+  choices.forEach((text, i) => {
+    const separator = document.createElement("div");
+    separator.className = "separator";
+    separator.style.transform = `translate(-50%, -100%) rotate(${i * sliceAngle}deg)`;
+    wheel.appendChild(separator);
+
+    const midAngle = i * sliceAngle + sliceAngle / 2;
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = text;
+    label.style.transform = `rotate(${midAngle}deg) translateY(-140px) rotate(90deg)`;
+    wheel.appendChild(label);
+  });
+}
 
 let rotation = 0;
 
 function spin() {
   result.textContent = "...";
 
-  let spins = 6 + Math.floor(Math.random() * 3);
-  let offset = Math.random() * 10 - 5;
+  const selectedIndex = Math.floor(Math.random() * choices.length);
+  const spins = 6 + Math.floor(Math.random() * 3);
+  const centerOfSlice = selectedIndex * sliceAngle + sliceAngle / 2;
 
-  // force landing near 0 degrees = first slice = Sleep
-  rotation += spins * 360 + (360 - offset);
+  // Pointer is at the top of the wheel (270deg from the positive x-axis).
+  rotation += spins * 360 + (270 - centerOfSlice);
 
   wheel.style.transform = `rotate(${rotation}deg)`;
 
   setTimeout(() => {
-    result.textContent = "Sleep 😴";
+    result.textContent = choices[selectedIndex];
   }, 6000);
 }
+
+buildWheel();
 </script>
 
 </body>
