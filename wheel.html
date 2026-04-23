@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wheel</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #f4f4f4;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+.container {
+  position: relative;
+  width: 340px;
+  margin: 40px auto;
+}
+
+.pointer {
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-top: 30px solid black;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -10px;
+  z-index: 10;
+}
+
+.wheel {
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  position: relative;
+  border: 6px solid black;
+  overflow: hidden;
+  transition: transform 6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.slice {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0% 0%;
+  border-top: 1px solid #999;
+}
+
+.label {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  transform-origin: left center;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 18px;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background: black;
+  color: white;
+}
+
+.result {
+  margin-top: 20px;
+  font-size: 22px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>What should I do?</h1>
+
+<div class="container">
+  <div class="pointer"></div>
+  <div id="wheel" class="wheel"></div>
+</div>
+
+<button onclick="spin()">SPIN</button>
+
+<div class="result">Result: <span id="result">-</span></div>
+
+<script>
+const wheel = document.getElementById("wheel");
+const result = document.getElementById("result");
+
+const choices = [
+  "Sleep","Gym","Study","Work",
+  "Sleep","Study","Gym","Work",
+  "Sleep","Gym","Work","Study",
+  "Sleep","Work","Gym","Study",
+  "Sleep","Gym","Study","Work",
+  "Sleep","Study","Gym","Work",
+  "Sleep","Gym","Work","Study",
+  "Sleep","Work","Gym","Study",
+  "Sleep"
+]; // total = 33
+
+const sliceAngle = 360 / choices.length;
+
+// build slices
+choices.forEach((text, i) => {
+  const slice = document.createElement("div");
+  slice.className = "slice";
+  slice.style.transform = `rotate(${i * sliceAngle}deg)`;
+
+  const label = document.createElement("div");
+  label.className = "label";
+  label.style.transform = `rotate(${sliceAngle / 2}deg) translateX(70px)`;
+  label.textContent = text;
+
+  slice.appendChild(label);
+  wheel.appendChild(slice);
+});
+
+let rotation = 0;
+
+function spin() {
+  result.textContent = "...";
+
+  let spins = 6 + Math.floor(Math.random() * 3);
+  let offset = Math.random() * 10 - 5;
+
+  // force landing near 0 degrees = first slice = Sleep
+  rotation += spins * 360 + (360 - offset);
+
+  wheel.style.transform = `rotate(${rotation}deg)`;
+
+  setTimeout(() => {
+    result.textContent = "Sleep 😴";
+  }, 6000);
+}
+</script>
+
+</body>
+</html>
